@@ -25,18 +25,12 @@
         <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">P</div>
         <div>
           <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">PTBM 2027 — Calendrier Interactif</h1>
-          <p class="text-xs text-slate-500">Connecté aux Google Sheets (PTBA / PTBT / PTBM)</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode démo
-        </span>
-        <button id="openSettingsBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          Connecter Sheet
-        </button>
+        <span id="syncBadge" role="status"></span>
+        <time id="lastUpdate" class="text-xs text-slate-500 tabular-nums"></time>
         <button id="refreshBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           Actualiser
@@ -109,6 +103,8 @@
       </div>
     </section>
 
+    <p id="emptyState" role="status" class="hidden mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm text-slate-600"></p>
+
     <!-- Calendar View -->
     <section id="calendarView" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="calendar-grid bg-slate-50 border-b border-slate-200 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">
@@ -176,73 +172,8 @@
     </div>
   </div>
 
-  <!-- Settings Modal (Google Sheets CSV) -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-slate-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">Connecter vos Google Sheets</h3>
-        <button id="closeSettingsModal" class="text-slate-400 hover:text-slate-600 p-1">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="p-6 space-y-4 text-sm">
-        <p class="text-slate-600">
-          Dans votre Google Sheet (<strong>PTBM / PTBT</strong>), allez dans <em>Fichier → Partager → Publier sur le web</em>, choisissez l'onglet <strong>Détail &amp; Budget</strong> au format <strong>CSV</strong>, puis collez le lien ci-dessous.
-        </p>
-        <div>
-          <label for="csvUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">URL CSV publiée (Google Sheets)</label>
-          <input id="csvUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
-        </div>
-        <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600">
-          <strong>Colonnes attendues :</strong> Date (jj/mm/aaaa), Jour, Horaire, Activité / Programme, Catégorie, Réf. PTBT, Responsable, Budget prév. (€), Statut, Observations.
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button id="resetDemoBtn" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Revenir en démo</button>
-          <button id="saveCsvUrlBtn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Enregistrer et synchroniser</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // Tu peux aussi coller ton URL CSV ici directement avant de pousser sur GitHub :
     const DEFAULT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRrD6X93uFBVL3T0SBT_ORMRwBPhXIreHxHbZGTxjp9Uaz1fAv2oZzzxh4Se4kz12yoJBB1oF8FVGKI/pub?gid=1&single=true&output=csv";
-
-    const DEMO_EVENTS = [
-      {
-        date: "2027-01-01",
-        time: "09:00",
-        title: "Lancement PTBM Janvier 2027",
-        category: "Réunion",
-        ref: "PTBT-1.1",
-        owner: "Coordination",
-        budget: 0,
-        status: "Confirmé",
-        notes: "Validation du calendrier mensuel avec l'équipe."
-      },
-      {
-        date: "2027-01-12",
-        time: "14:00 - 16:00",
-        title: "Réunion de suivi trimestriel",
-        category: "Suivi",
-        ref: "PTBT-1.2",
-        owner: "Équipe Suivi",
-        budget: 150,
-        status: "À planifier",
-        notes: "Revue de l'avancement du PTBT et ajustements."
-      },
-      {
-        date: "2027-01-27",
-        time: "10:00 - 12:30",
-        title: "Programme exemple — Atelier d'équipe",
-        category: "Formation",
-        ref: "PTBT-1.4",
-        owner: "Responsable Formation",
-        budget: 450,
-        status: "Confirmé",
-        notes: "Exemple visuel : chaque membre voit dès le 1er janvier ce qui est prévu le 27."
-      }
-    ];
 
     const CATEGORY_COLORS = {
       "Réunion": "bg-indigo-100 text-indigo-800 border-indigo-200",
@@ -266,12 +197,11 @@
       "juillet", "août", "septembre", "octobre", "novembre", "décembre"
     ];
 
-    let state = {
+    const state = {
       year: 2027,
       month: 0, // Janvier
-      view: "month",
-      events: [...DEMO_EVENTS],
-      csvUrl: localStorage.getItem("ptbm_csv_url") || DEFAULT_CSV_URL
+      events: [],
+      sync: "loading"
     };
 
     function parseDateToISO(raw) {
@@ -289,8 +219,10 @@
 
     function parseBudget(raw) {
       if (!raw) return 0;
-      const cleaned = String(raw).replace(/[€\s]/g, "").replace(",", ".");
-      const n = parseFloat(cleaned);
+      const cleaned = raw.replace(/[€\s]/g, "");
+      const n = Number(cleaned.lastIndexOf(".") > cleaned.lastIndexOf(",")
+        ? cleaned.replace(/,/g, "")
+        : cleaned.replace(/\./g, "").replace(",", "."));
       return Number.isFinite(n) ? n : 0;
     }
 
@@ -310,28 +242,44 @@
           else if (c !== "\r") { cell += c; }
         }
       }
+      if (inQuotes) throw new Error("CSV incomplet");
       if (cell.length || row.length) { row.push(cell); rows.push(row); }
       return rows;
     }
 
-    async function loadEvents() {
+    function setSync(status) {
+      state.sync = status;
       const badge = document.getElementById("syncBadge");
-      if (!state.csvUrl) {
-        state.events = [...DEMO_EVENTS];
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode démo`;
-        render();
-        return;
+      const update = document.getElementById("lastUpdate");
+      const [label, colors, dot] = {
+        loading: ["Synchronisation...", "bg-blue-50 text-blue-700 border-blue-200", "bg-blue-500 animate-pulse"],
+        ready: [`Connecté (${state.events.length})`, "bg-emerald-50 text-emerald-700 border-emerald-200", "bg-emerald-500"],
+        error: ["Erreur", "bg-rose-50 text-rose-700 border-rose-200", "bg-rose-500"]
+      }[status];
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${colors}`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot}"></span> ${label}`;
+      document.getElementById("refreshBtn").disabled = status === "loading";
+      if (status === "ready") {
+        const now = new Date();
+        update.dateTime = now.toISOString();
+        update.textContent = `Mis à jour à ${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+      } else {
+        update.removeAttribute("datetime");
+        update.textContent = "";
       }
+      render();
+    }
 
-      badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200";
-      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> Synchronisation...`;
-
+    async function loadEvents() {
+      state.events = [];
+      if (!DEFAULT_CSV_URL.trim()) return setSync("error");
+      setSync("loading");
       try {
-        const res = await fetch(state.csvUrl + (state.csvUrl.includes("?") ? "&" : "?") + "_t=" + Date.now());
+        const res = await fetch(DEFAULT_CSV_URL, { cache: "no-store", signal: AbortSignal.timeout(20000) });
         if (!res.ok) throw new Error("Erreur réseau");
         const csv = await res.text();
         const rows = parseCSV(csv);
+        if (csv.trim() && !rows.some(row => row.length >= 4)) throw new Error("Format CSV invalide");
         const parsed = [];
         for (let i = 1; i < rows.length; i++) {
           const r = rows[i];
@@ -351,14 +299,10 @@
           });
         }
         state.events = parsed;
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Connecté (${parsed.length})`;
-      } catch (err) {
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Erreur CSV`;
-        console.error(err);
+      } catch {
+        return setSync("error");
       }
-      render();
+      setSync("ready");
     }
 
     function getFilteredMonthEvents() {
@@ -434,10 +378,6 @@
     function renderList(monthEvents) {
       const tbody = document.getElementById("listTableBody");
       tbody.innerHTML = "";
-      if (!monthEvents.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Aucune activité pour ce mois / ces filtres.</td></tr>`;
-        return;
-      }
       monthEvents.forEach(ev => {
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-50 cursor-pointer transition";
@@ -483,6 +423,11 @@
     function render() {
       document.getElementById("currentMonthLabel").textContent = `${MONTHS_FR[state.month]} ${state.year}`;
       const monthEvents = getFilteredMonthEvents();
+      const empty = document.getElementById("emptyState");
+      empty.classList.toggle("hidden", state.sync === "loading" || monthEvents.length > 0);
+      empty.textContent = state.sync === "error" && DEFAULT_CSV_URL.trim()
+        ? "Erreur de synchronisation. Cliquez sur Actualiser pour réessayer."
+        : state.events.length ? "Aucune activité pour ce mois avec les filtres sélectionnés." : "Aucune donnée disponible";
       renderKPIs(monthEvents);
       renderCalendar(monthEvents);
       renderList(monthEvents);
@@ -519,26 +464,6 @@
     document.getElementById("closeEventModal").onclick = () => document.getElementById("eventModal").classList.add("hidden");
     document.getElementById("eventModal").onclick = (e) => { if (e.target.id === "eventModal") e.target.classList.add("hidden"); };
 
-    document.getElementById("openSettingsBtn").onclick = () => {
-      document.getElementById("csvUrlInput").value = state.csvUrl;
-      document.getElementById("settingsModal").classList.remove("hidden");
-    };
-    document.getElementById("closeSettingsModal").onclick = () => document.getElementById("settingsModal").classList.add("hidden");
-    document.getElementById("settingsModal").onclick = (e) => { if (e.target.id === "settingsModal") e.target.classList.add("hidden"); };
-
-    document.getElementById("saveCsvUrlBtn").onclick = () => {
-      state.csvUrl = document.getElementById("csvUrlInput").value.trim();
-      localStorage.setItem("ptbm_csv_url", state.csvUrl);
-      document.getElementById("settingsModal").classList.add("hidden");
-      loadEvents();
-    };
-    document.getElementById("resetDemoBtn").onclick = () => {
-      state.csvUrl = "";
-      localStorage.removeItem("ptbm_csv_url");
-      document.getElementById("csvUrlInput").value = "";
-      document.getElementById("settingsModal").classList.add("hidden");
-      loadEvents();
-    };
     document.getElementById("refreshBtn").onclick = loadEvents;
 
     loadEvents();
